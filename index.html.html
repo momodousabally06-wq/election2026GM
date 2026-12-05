@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Drop Your Marble: Gambia 2026 Prediction Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f5f9;--surface:#ffffff;--ink:#0f1c3a;--muted:#55627f;--line:#d3dbe8;--red:#ce1126;--green:#2f7a22;--blue:#14308f;--glass:#e3eaf6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1429;--surface:#13203f;--ink:#eaf0fb;--muted:#9fb0d1;--line:#27365c;--glass:#1b2a4f;--red:#ff5468;--green:#6fcf5a;--blue:#7f9bff}}
+:root[data-theme="dark"]{--bg:#0b1429;--surface:#13203f;--ink:#eaf0fb;--muted:#9fb0d1;--line:#27365c;--glass:#1b2a4f;--red:#ff5468;--green:#6fcf5a;--blue:#7f9bff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+main{max-width:720px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:clamp(2rem,7vw,3.2rem);line-height:1.05;margin:0 0 10px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.15rem;margin:34px 0 10px}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}
+.flag{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-bottom:22px}
+.flag i{flex:3}.flag i:nth-child(1){background:var(--red)}.flag i:nth-child(2){background:var(--surface);flex:.4}
+.flag i:nth-child(3){background:var(--blue);flex:2}.flag i:nth-child(4){background:var(--surface);flex:.4}.flag i:nth-child(5){background:var(--green)}
+.note{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 14px;font-size:.92rem;color:var(--muted)}
+.tubes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}
+.tube{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 2px;border-radius:12px}
+.tube:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.glass{position:relative;width:54px;height:150px;border:3px solid var(--line);border-top-color:transparent;border-radius:0 0 28px 28px;background:var(--glass);overflow:hidden}
+.tube[aria-pressed="true"] .glass{border-color:var(--ink);border-top-color:transparent}
+.marble{position:absolute;left:50%;bottom:6px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 12%,var(--c) 40%,#0007 130%);transform:translateY(-200px);opacity:0}
+.tube[aria-pressed="true"] .marble{animation:drop .7s cubic-bezier(.5,0,.9,.5) forwards}
+@keyframes drop{0%{transform:translateY(-200px);opacity:1}70%{transform:translateY(0)}82%{transform:translateY(-14px)}100%{transform:translateY(0);opacity:1}}
+@media (prefers-reduced-motion:reduce){.tube[aria-pressed="true"] .marble{animation:none;transform:none;opacity:1}}
+.tube .name{font-weight:700;font-size:.88rem;text-align:center;line-height:1.2}
+.tube .party{font-size:.78rem;color:var(--muted);text-align:center}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.row{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.row output{color:var(--blue);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--blue);margin:8px 0 14px}
+input[type=text],input[type=number],select{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+button.go{font:inherit;font-weight:800;border:0;border-radius:12px;padding:13px 20px;background:var(--blue);color:#fff;cursor:pointer;width:100%}
+:root[data-theme="dark"] button.go{color:#0b1429}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.go{color:#0b1429}}
+button.alt{font:inherit;font-weight:700;border:1px solid var(--line);border-radius:12px;padding:10px 16px;background:transparent;color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.locked{border-left:6px solid var(--green)}
+.score{font-size:2.4rem;font-weight:800;color:var(--green)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<div class="flag" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<h1>Drop your marble.</h1>
+<p class="muted">Gambians vote by dropping a marble into a drum. Do the same here: pick who you think wins the 5 December 2026 presidential election, then guess the numbers.</p>
+<p class="note">Just for fun. No money, no bets, no prizes. Real results come from the Independent Electoral Commission (IEC).</p>
+
+<h2>1. Who wins?</h2>
+<div class="tubes" id="tubes" role="group" aria-label="Pick the winner"></div>
+
+<h2>2. Guess the numbers</h2>
+<div class="card">
+  <div class="row"><label for="share">Winner’s share of the vote</label><output id="shareOut">50%</output></div>
+  <input type="range" id="share" min="20" max="90" value="50">
+  <div class="row"><label for="turnout">Turnout</label><output id="turnOut">60%</output></div>
+  <input type="range" id="turnout" min="20" max="95" value="60">
+  <label for="nick" class="muted">Your name (optional)</label>
+  <input type="text" id="nick" maxlength="24" placeholder="e.g. Lamin from Serekunda">
+</div>
+<p style="margin-top:14px"><button class="go" id="lock">Lock my prediction</button></p>
+<p class="muted hide" id="err" role="alert" style="color:var(--red)">Pick a candidate first.</p>
+
+<section id="mine" class="card locked hide" aria-live="polite" style="margin-top:18px"></section>
+
+<h2>3. Check your score</h2>
+<div class="card">
+  <p class="muted">When the IEC announces the results, enter them here to see how you did.</p>
+  <div class="grid2">
+    <div><label for="aw" class="muted">Actual winner</label><select id="aw"></select></div>
+    <div><label for="as" class="muted">Winner’s share (%)</label><input type="number" id="as" min="0" max="100" step="0.1" placeholder="e.g. 52.4"></div>
+  </div>
+  <div style="margin:10px 0"><label for="at" class="muted">Actual turnout (%)</label><input type="number" id="at" min="0" max="100" step="0.1" placeholder="e.g. 61.0"></div>
+  <button class="alt" id="calc">Score me</button>
+  <p id="scoreOut" style="margin-top:12px"></p>
+</div>
+<p class="muted" style="margin-top:28px;font-size:.85rem">Your prediction is saved only in this browser. Points: 50 for the right winner, up to 30 for the vote share, up to 20 for turnout.</p>
+</main>
+<script>
+(function(){
+var C=[{id:"barrow",n:"Adama Barrow",p:"NPP",c:"#c0392b"},{id:"bensouda",n:"Talib Ahmed Bensouda",p:"UP",c:"#2e6bd1"},{id:"udp",n:"UDP candidate",p:"UDP",c:"#d99a0b"},{id:"other",n:"Someone else",p:"Any other",c:"#2f7a22"}];
+var KEY="marble-predict-2026",picked=null;
+var $=function(i){return document.getElementById(i)};
+function save(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function load(){try{var v=localStorage.getItem(KEY);return v?JSON.parse(v):null}catch(e){return null}}
+function name(id){for(var i=0;i<C.length;i++)if(C[i].id===id)return C[i].n;return id}
+var t=$("tubes"),sel=$("aw");
+C.forEach(function(x){
+  var b=document.createElement("button");b.className="tube";b.setAttribute("aria-pressed","false");b.dataset.id=x.id;
+  b.innerHTML='<span class="glass"><span class="marble" style="--c:'+x.c+'"></span></span><span class="name">'+x.n+'</span><span class="party">'+x.p+'</span>';
+  b.onclick=function(){pick(x.id)};t.appendChild(b);
+  var o=document.createElement("option");o.value=x.id;o.textContent=x.n;sel.appendChild(o);
+});
+function pick(id){picked=id;$("err").classList.add("hide");
+  [].forEach.call(t.children,function(b){b.setAttribute("aria-pressed",b.dataset.id===id?"true":"false")});}
+$("share").oninput=function(){$("shareOut").textContent=this.value+"%"};
+$("turnout").oninput=function(){$("turnOut").textContent=this.value+"%"};
+function show(o){
+  var m=$("mine");m.classList.remove("hide");
+  var who=o.nick?o.nick.replace(/[<>&]/g,""):"You";
+  m.innerHTML='<strong>Locked in.</strong><p style="margin:6px 0">'+who+' picked <strong>'+name(o.w)+'</strong> with <strong>'+o.s+'%</strong> of the vote and <strong>'+o.t+'%</strong> turnout.</p><button class="alt" id="cp">Copy to share</button> <button class="alt" id="rs">Change my prediction</button><span id="cpmsg" class="muted" style="margin-left:8px"></span>';
+  $("cp").onclick=function(){
+    var txt="My Gambia 2026 prediction: "+name(o.w)+" wins with "+o.s+"% and "+o.t+"% turnout. Drop your marble too!";
+    var done=function(){$("cpmsg").textContent="Copied."};
+    try{navigator.clipboard.writeText(txt).then(done,function(){$("cpmsg").textContent=txt})}catch(e){$("cpmsg").textContent=txt}
+  };
+  $("rs").onclick=function(){m.classList.add("hide");window.scrollTo({top:0,behavior:"smooth"})};
+}
+$("lock").onclick=function(){
+  if(!picked){$("err").classList.remove("hide");return}
+  var o={w:picked,s:+$("share").value,t:+$("turnout").value,nick:$("nick").value.trim()};
+  save(o);show(o);$("mine").scrollIntoView({behavior:"smooth",block:"center"});
+};
+$("calc").onclick=function(){
+  var o=load(),out=$("scoreOut");
+  if(!o){out.textContent="Lock a prediction first.";return}
+  var as=parseFloat($("as").value),at=parseFloat($("at").value);
+  if(isNaN(as)||isNaN(at)){out.textContent="Enter the winner’s share and the turnout.";return}
+  var a=o.w===$("aw").value?50:0,b=Math.max(0,30-Math.abs(o.s-as)*3),c=Math.max(0,20-Math.abs(o.t-at)*2),tot=Math.round(a+b+c);
+  out.innerHTML='<span class="score">'+tot+'</span> / 100<br><span class="muted">Winner '+a+', vote share '+Math.round(b)+', turnout '+Math.round(c)+'</span>';
+};
+var s=load();
+if(s){pick(s.w);$("share").value=s.s;$("turnout").value=s.t;$("shareOut").textContent=s.s+"%";$("turnOut").textContent=s.t+"%";$("nick").value=s.nick||"";show(s)}
+})();
+</script>
+</body>
+</html>
