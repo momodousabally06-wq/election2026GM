@@ -56,6 +56,8 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 <p class="muted">Gambians vote by dropping a marble into a drum. Do the same here: pick who you think wins the 5 December 2026 presidential election, then guess the numbers.</p>
 <p class="note">Just for fun. No money, no bets, no prizes. Real results come from the Independent Electoral Commission (IEC).</p>
 
+<p id="stats" class="muted hide" aria-live="polite" style="margin-top:12px;font-weight:700"></p>
+
 <h2>1. Who wins?</h2>
 <div class="tubes" id="tubes" role="group" aria-label="Pick the winner"></div>
 
@@ -84,7 +86,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
   <button class="alt" id="calc">Score me</button>
   <p id="scoreOut" style="margin-top:12px"></p>
 </div>
-<p class="muted" style="margin-top:28px;font-size:.85rem">Your prediction is saved only in this browser. Points: 50 for the right winner, up to 30 for the vote share, up to 20 for turnout.</p>
+<p class="muted" style="margin-top:28px;font-size:.85rem">Your pick, share, turnout and optional name are stored to count the totals. Only the site owner can see names; the public only sees totals. Points: 50 for the right winner, up to 30 for the vote share, up to 20 for turnout.</p>
 </main>
 <script>
 (function(){
@@ -108,7 +110,7 @@ $("turnout").oninput=function(){$("turnOut").textContent=this.value+"%"};
 function show(o){
   var m=$("mine");m.classList.remove("hide");
   var who=o.nick?o.nick.replace(/[<>&]/g,""):"You";
-  m.innerHTML='<strong>Locked in.</strong><p style="margin:6px 0">'+who+' picked <strong>'+name(o.w)+'</strong> with <strong>'+o.s+'%</strong> of the vote and <strong>'+o.t+'%</strong> turnout.</p><button class="alt" id="cp">Copy to share</button> <button class="alt" id="rs">Change my prediction</button><span id="cpmsg" class="muted" style="margin-left:8px"></span>';
+  m.innerHTML='<strong>Locked in.</strong><p style="margin:6px 0">'+who+' picked <strong>'+name(o.w)+'</strong> with <strong>'+o.s+'%</strong> of the vote and <strong>'+o.t+'%</strong> turnout.</p><button class="alt" id="cp">Copy to share</button> <button class="alt" id="rs">Change my prediction</button><span id="cpmsg" class="muted" style="margin-left:8px"></span><p id="sent" class="muted" style="margin:10px 0 0"></p>';
   $("cp").onclick=function(){
     var txt="My Gambia 2026 prediction: "+name(o.w)+" wins with "+o.s+"% and "+o.t+"% turnout. Drop your marble too!";
     var done=function(){$("cpmsg").textContent="Copied."};
@@ -119,7 +121,7 @@ function show(o){
 $("lock").onclick=function(){
   if(!picked){$("err").classList.remove("hide");return}
   var o={w:picked,s:+$("share").value,t:+$("turnout").value,nick:$("nick").value.trim()};
-  save(o);show(o);$("mine").scrollIntoView({behavior:"smooth",block:"center"});
+  save(o);show(o);submit(o);$("mine").scrollIntoView({behavior:"smooth",block:"center"});
 };
 $("calc").onclick=function(){
   var o=load(),out=$("scoreOut");
@@ -129,7 +131,29 @@ $("calc").onclick=function(){
   var a=o.w===$("aw").value?50:0,b=Math.max(0,30-Math.abs(o.s-as)*3),c=Math.max(0,20-Math.abs(o.t-at)*2),tot=Math.round(a+b+c);
   out.innerHTML='<span class="score">'+tot+'</span> / 100<br><span class="muted">Winner '+a+', vote share '+Math.round(b)+', turnout '+Math.round(c)+'</span>';
 };
+
+var SB="https://svvgbkvmpeiagbndbrbs.supabase.co",PK="sb_publishable_CC6Wtd3yL1NGgBmwseBdSQ_RM1KYokD",DKEY="marble-device-2026";
+function deviceId(){var d=null;try{d=localStorage.getItem(DKEY)}catch(e){}
+  if(!d){d=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2);try{localStorage.setItem(DKEY,d)}catch(e){}}return d}
+function hdr(){return{"apikey":PK,"Authorization":"Bearer "+PK,"Content-Type":"application/json"}}
+function submit(o){
+  var h=hdr();h["Prefer"]="return=minimal";
+  return fetch(SB+"/rest/v1/predictions",{method:"POST",headers:h,body:JSON.stringify({nickname:(o.nick||null),winner:o.w,vote_share:o.s,turnout:o.t,device_id:deviceId()})})
+   .then(function(r){var m=$("cpmsg");
+     if(r.ok){$("sent").textContent="Your marble is counted.";loadStats()}
+     else if(r.status===409){$("sent").textContent="You already dropped a marble from this device, so your first one still counts."}
+     else{$("sent").textContent="Saved on your phone, but we couldn’t reach the server. Try again later."}})
+   .catch(function(){$("sent").textContent="Saved on your phone, but we couldn’t reach the server."});
+}
+function loadStats(){
+  fetch(SB+"/rest/v1/rpc/get_stats",{method:"POST",headers:hdr(),body:"{}"}).then(function(r){return r.json()}).then(function(d){
+    if(!d||typeof d.total!=="number"||d.total<1)return;
+    var parts=[];C.forEach(function(x){var c=(d.by_winner&&d.by_winner[x.id])||0;if(c)parts.push(x.n+" "+Math.round(c/d.total*100)+"%")});
+    var el=$("stats");el.textContent=d.total+" marbles dropped"+(parts.length?": "+parts.join(", "):"");el.classList.remove("hide");
+  }).catch(function(){});
+}
 var s=load();
+loadStats();
 if(s){pick(s.w);$("share").value=s.s;$("turnout").value=s.t;$("shareOut").textContent=s.s+"%";$("turnOut").textContent=s.t+"%";$("nick").value=s.nick||"";show(s)}
 })();
 </script>
