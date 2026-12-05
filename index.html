@@ -135,7 +135,7 @@ $("calc").onclick=function(){
 var SB="https://svvgbkvmpeiagbndbrbs.supabase.co",PK="sb_publishable_CC6Wtd3yL1NGgBmwseBdSQ_RM1KYokD",DKEY="marble-device-2026";
 function deviceId(){var d=null;try{d=localStorage.getItem(DKEY)}catch(e){}
   if(!d){d=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2);try{localStorage.setItem(DKEY,d)}catch(e){}}return d}
-function hdr(){return{"apikey":PK,"Authorization":"Bearer "+PK,"Content-Type":"application/json"}}
+function hdr(){return{"apikey":PK,"Content-Type":"application/json"}}
 function submit(o){
   var h=hdr();h["Prefer"]="return=minimal";
   return fetch(SB+"/rest/v1/predictions",{method:"POST",headers:h,body:JSON.stringify({nickname:(o.nick||null),winner:o.w,vote_share:o.s,turnout:o.t,device_id:deviceId()})})
